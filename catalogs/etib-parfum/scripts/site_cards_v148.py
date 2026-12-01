@@ -133,6 +133,8 @@ PDF = {
    sound='Нежная малиновая сахарная вата с лёгкой припудренностью, почти невесомая и кокетливая. Через 20–30 минут раскрывается кремовая середина с маршмеллоу и цветком апельсина, а база уходит в мягкий мускус с амброксаном и миндально-пудровыми бобами тонка. Звучит тихо и интимно.',
    mkt='Облако розовой сахарной ваты и маршмеллоу, припудренное нежнейшей малиной и сливочным мускусом. Кокетливый, сладкий, но не приторный аромат для тех, кто любит пудровые гурманские композиции с интимным шлейфом. Идеален для повседневной нежности и весеннего настроения.',
    img=[26, 27, 25], col='pink')}
+PDFNOTE = {0: 'ананас', 1: 'яблоко', 4: 'бренди', 5: 'жасмин самбак', 6: 'османтус', 7: 'итальянский мандарин', 10: 'франжипани', 11: 'пион', 12: 'ваниль',
+           15: 'табак', 16: 'мёд', 17: 'ваниль', 20: 'бергамот', 21: 'имбирь', 22: 'грейпфрут', 25: 'сахарная вата', 26: 'маршмеллоу', 27: 'цветок апельсина'}
 NEW = ['ЖЕНСКИЕ|C3', 'ЖЕНСКИЕ|J6', 'МУЖСКИЕ|J7', 'УНИСЕКС|H2', 'УНИСЕКС|L22', 'ПРЕМИУМ|K9']
 COL = {'Свежий': ['green', 'yellow', 'mauve'], 'Сладкий': ['pink', 'brown', 'mauve'], 'Свежий/Сладкий': ['yellow', 'pink', 'green']}
 
@@ -184,7 +186,10 @@ for i, d in enumerate(base):
     f = cut.get((d['category'][:3], d['number']))
     if f:
         shutil.copy(f'{CUT}/{f}', f'{SITE}/img/bottles/{f}'); c['bt'] = f'img/bottles/{f}'
-    c['notes'] = CP[k]['notes'] if (k in CP and k not in PDF) else [n for th, n in picks.get(k, [])]
+    if k in PDF and k in CP:      # owner's PDF photos: label = what the photo shows
+        c['notes'] = [PDFNOTE[int(re.search(r'im-(\d+)', f).group(1))] for f in CP[k]['files']]
+    else:
+        c['notes'] = CP[k]['notes'] if k in CP else [n for th, n in picks.get(k, [])]
     if k in NEW: c['new'] = True
     # full record, so other sites (etib_client) can show the whole catalogue from this one file
     c.update(nm=nm(d), no=d['number'], cat=d['category'], type=d['type'], fam=d.get('families', []), comp=d['composition'], pr=PRON.get(nm(d), ''))
