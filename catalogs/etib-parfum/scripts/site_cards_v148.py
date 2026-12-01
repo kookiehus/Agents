@@ -14,6 +14,7 @@ s = open(f'{SITE}/catalog.html', encoding='utf-8').read()
 base = json.loads(s[s.index('/*DATA_START*/') + 14:s.index('/*DATA_END*/')])
 t = open(f'{SITE}/tips.js', encoding='utf-8').read(); tips = json.loads(t[t.index('window.TIPS=') + 12:].rstrip().rstrip(';'))
 picks = json.load(open(PICKS, encoding='utf-8'))
+_p = open(f'{SITE}/pron.js', encoding='utf-8').read(); PRON = json.loads(_p[_p.index('{'):_p.rindex('}') + 1])
 choices = json.load(open(CHO, encoding='utf-8'))          # theme -> list of chosen pin files (in PINS)
 nm = lambda d: re.sub(r'\s*-\s*unisex$', '', d['name'], flags=re.I)
 
@@ -185,6 +186,8 @@ for i, d in enumerate(base):
         shutil.copy(f'{CUT}/{f}', f'{SITE}/img/bottles/{f}'); c['bt'] = f'img/bottles/{f}'
     c['notes'] = CP[k]['notes'] if (k in CP and k not in PDF) else [n for th, n in picks.get(k, [])]
     if k in NEW: c['new'] = True
+    # full record, so other sites (etib_client) can show the whole catalogue from this one file
+    c.update(nm=nm(d), no=d['number'], cat=d['category'], type=d['type'], fam=d.get('families', []), comp=d['composition'], pr=PRON.get(nm(d), ''))
     cards[k] = c
 open(f'{SITE}/cards.js', 'w', encoding='utf-8').write(
     '/* Карточки ароматов в стиле «Новинки»: фото нот, направление, кому подойдёт, как звучит, маркетинговое описание.\n'
