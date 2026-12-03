@@ -191,7 +191,7 @@ for i, d in enumerate(base):
         # v157: флаконы делает site_bottles_v156.py (из печатного каталога, с отражением); здесь их не перезаписываем
         if not os.path.exists(f'{SITE}/img/bottles/{f}'):
             Image.fromarray(MARK.embed(np.array(Image.open(f'{CUT}/{f}').convert('RGBA')))).save(f'{SITE}/img/bottles/{f}', 'WEBP', quality=84, method=6)
-        c['bt'] = f'img/bottles/{f}?v=2'   # ?v= — чтобы телефоны не показывали старую картинку из памяти
+        c['bt'] = f'img/bottles/{f}?v=3'   # ?v= — чтобы телефоны не показывали старую картинку из памяти
     if k in PDF and k in CP:      # owner's PDF photos: label = what the photo shows
         c['notes'] = [PDFNOTE[int(re.search(r'im-(\d+)', f).group(1))] for f in CP[k]['files']]
     else:
