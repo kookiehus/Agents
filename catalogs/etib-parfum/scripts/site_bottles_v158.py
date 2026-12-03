@@ -15,6 +15,7 @@ REFL = 0.06                                   # длина отражения о
 os.makedirs(f'{SITE_DIR}/img/bottles', exist_ok=True); n = 0; miss = []
 for sec in ORDER:
     for it in section(sec):
+        if os.environ.get('ONLY') and f"{sec[:3]}_{it['code']}" not in os.environ['ONLY'].split(','): continue
         pb = prep_bottle(it['img'][0], it['code'])
         im = Image.open(pb).convert('RGBA'); a = np.array(im)
         al = a[..., 3]; rows = np.where(al.max(1) > 235)[0]; base = rows[-1] + 1; top_ = np.where(al.max(1) > 6)[0][0]
