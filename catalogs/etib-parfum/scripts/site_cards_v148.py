@@ -8,6 +8,8 @@ from PIL import Image
 SITE, PICKS, PINS, PDFI, CUT, CHO = sys.argv[1:7]
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import site_texts_v149 as TX
+import etib_mark as MARK
+import numpy as np
 ZOOM = float(os.environ.get('NOTE_ZOOM', '1.25'))
 CP = json.load(open(os.environ['CARD_PHOTOS'], encoding='utf-8')) if os.environ.get('CARD_PHOTOS') else {}   # crop closer: the note fills the frame
 s = open(f'{SITE}/catalog.html', encoding='utf-8').read()
@@ -159,7 +161,8 @@ def put_note(src, name, zoom=1.0, grade=None):
         im = im.resize((math.ceil(im.width * k), math.ceil(im.height * k)), Image.LANCZOS)
         x, y = (im.width - W) // 2, (im.height - H) // 2; im = im.crop((x, y, x + W, y + H))
         if grade: im = harmonize(im)
-        im.save(out, 'WEBP', quality=76, method=6)
+        im = Image.fromarray(MARK.embed(np.array(im.convert('RGB'))))
+        im.save(out, 'WEBP', quality=80, method=6)
     return f'img/notes/{name}.webp'
 cut = {(c['sec'], c['code']): c['file'] for c in json.load(open(f'{CUT}/list.json'))}
 rot = {}
@@ -185,7 +188,8 @@ for i, d in enumerate(base):
     c.update(TX.OVERRIDE.get(k, {}))
     f = cut.get((d['category'][:3], d['number']))
     if f:
-        shutil.copy(f'{CUT}/{f}', f'{SITE}/img/bottles/{f}'); c['bt'] = f'img/bottles/{f}'
+        Image.fromarray(MARK.embed(np.array(Image.open(f'{CUT}/{f}').convert('RGBA')))).save(f'{SITE}/img/bottles/{f}', 'WEBP', quality=84, method=6)
+        c['bt'] = f'img/bottles/{f}'
     if k in PDF and k in CP:      # owner's PDF photos: label = what the photo shows
         c['notes'] = [PDFNOTE[int(re.search(r'im-(\d+)', f).group(1))] for f in CP[k]['files']]
     else:
